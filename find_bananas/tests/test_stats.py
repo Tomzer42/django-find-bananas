@@ -144,3 +144,25 @@ class HealthCheckTests(TestCase):
             response = self.client.get("/healthz", HTTP_USER_AGENT="Render/1.0")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, b"ok")
+
+
+class WeeklyTests(TestCase):
+    def test_weekly_rows(self):
+        # TODAY = Friday 20 November 2026; previous week starts Monday 9.
+        days = {d: edition_on(d) for d in (date(2026, 11, 10), date(2026, 11, 11), date(2026, 11, 17), date(2026, 11, 18), TODAY)}
+        a, b, c = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+        play(days[date(2026, 11, 10)], a)
+        play(days[date(2026, 11, 11)], a)  # a: new on the 10th, back the 11th
+        play(days[date(2026, 11, 10)], b)  # b: never back
+        play(days[date(2026, 11, 17)], a)  # a: back the next week
+        play(days[date(2026, 11, 17)], c)
+        play(days[TODAY], c)
+
+        weekly = stats.build(days=14, today=TODAY)["weekly"]
+        this, last = weekly[0], weekly[1]
+        self.assertEqual(this["start"], date(2026, 11, 16))
+        self.assertTrue(this["running"])
+        self.assertEqual((this["unique"], this["new"], this["returning"]), (2, 1, 1))
+        self.assertEqual(this["per_day"], round((2 + 0 + 1) / 3, 1))
+        self.assertEqual((this["kept"], this["kept_base"]), (50, 2))
+        self.assertEqual((last["new"], last["back_next_day"], last["back_next_day_base"]), (2, 50, 2))
