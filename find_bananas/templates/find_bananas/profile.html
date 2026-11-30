@@ -44,7 +44,7 @@
         <tr>
           <td>#{{ row.play.edition.number }} <span class="form-help">{{ row.play.edition.date|date:"SHORT_DATE_FORMAT" }}</span></td>
           <td class="num">{{ row.play.score }}</td>
-          <td class="num">{% if row.ranking.top_percent %}{% blocktranslate with p=row.ranking.top_percent %}top {{ p }}%{% endblocktranslate %}{% else %}—{% endif %}</td>
+          <td class="num">{% if row.position.position %}{% blocktranslate with pos=row.position.position players=row.position.players %}#{{ pos }} of {{ players }}{% endblocktranslate %}{% else %}—{% endif %}</td>
         </tr>
       {% endfor %}
     </tbody>

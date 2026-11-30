@@ -46,7 +46,7 @@ def profile(request):
         .order_by("-edition__date")
     )
     page = Paginator(plays, 30).get_page(request.GET.get("page"))
-    rows = [{"play": p, "ranking": scoring.ranking_for(p)} for p in page]
+    rows = [{"play": p, "ranking": scoring.ranking_for(p), "position": scoring.position_for(p)} for p in page]
     totals = plays.aggregate(best=Min("score"), average=Avg("score"))
     summary = {
         "games": page.paginator.count,

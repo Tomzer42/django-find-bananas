@@ -172,6 +172,7 @@ def play_state(play: Play | None, edition: Edition) -> dict:
         "next_round": 1,
         "score": None,
         "ranking": None,
+        "leaderboard": None,
         "streak": None,
     }
     if play is None:
@@ -183,6 +184,7 @@ def play_state(play: Play | None, edition: Edition) -> dict:
             next_round=None,
             score=play.score,
             ranking=scoring.ranking_for(play),
+            leaderboard=scoring.leaderboard_for(play),
             streak=streaks.for_play(play),
         )
         return state

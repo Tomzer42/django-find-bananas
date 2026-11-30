@@ -29,8 +29,8 @@ msgid ""
 "Visible to other players. 3 to 20 characters: letters, digits, “_” and “-”. "
 "Spaces become “_”."
 msgstr ""
-"Visible par les autres joueurs. 3 à 20 caractères : lettres, chiffres, « _ » "
-"et « - ». Les espaces deviennent « _ »."
+"Visible par les autres joueurs. 3 à 20 caractères : lettres, chiffres, « _ »"
+" et « - ». Les espaces deviennent « _ »."
 
 #: accounts/forms.py:42
 msgid "Confirm password"
@@ -196,7 +196,8 @@ msgstr "Choisis un nouveau mot de passe ici (le lien est valable 3 jours) :"
 
 #: accounts/templates/registration/password_reset_email.html:6:1
 msgid ""
-"If you did not ask for this, ignore this email: your password stays the same."
+"If you did not ask for this, ignore this email: your password stays the "
+"same."
 msgstr ""
 "Si tu n’as rien demandé, ignore cet email : ton mot de passe ne change pas."
 
@@ -211,8 +212,8 @@ msgstr "Réinitialiser ton mot de passe"
 
 #: accounts/templates/registration/password_reset_form.html:7:1
 msgid ""
-"Enter your email. If an account uses it, we will send a link to choose a new "
-"password."
+"Enter your email. If an account uses it, we will send a link to choose a new"
+" password."
 msgstr ""
 "Indique ton email. Si un compte l’utilise, nous t’enverrons un lien pour "
 "choisir un nouveau mot de passe."
@@ -239,8 +240,9 @@ msgid ""
 "Keep your daily results and see your progress. Only an email and a username "
 "are needed. Today’s game on this device is added to your account."
 msgstr ""
-"Garde tes résultats et suis ta progression. Seuls un email et un pseudo sont "
-"demandés. La partie du jour jouée sur cet appareil est ajoutée à ton compte."
+"Garde tes résultats et suis ta progression. Seuls un email et un pseudo sont"
+" demandés. La partie du jour jouée sur cet appareil est ajoutée à ton "
+"compte."
 
 #: accounts/usernames.py:102
 msgid "This username is not allowed. Choose one that everyone can see."
@@ -263,7 +265,8 @@ msgstr "Ce pseudo est réservé. Choisis-en un autre."
 
 #: accounts/views.py:31
 msgid "Welcome! Your results are now saved to your account."
-msgstr "Bienvenue ! Tes résultats sont maintenant enregistrés dans ton compte."
+msgstr ""
+"Bienvenue ! Tes résultats sont maintenant enregistrés dans ton compte."
 
 #: accounts/views.py:56
 msgid "Your username has been changed."
@@ -313,22 +316,6 @@ msgstr "Score parfait"
 msgid "Top {p}% of today’s {players} players"
 msgstr "Top {p} % des {players} joueurs du jour"
 
-#: find_bananas/strings.py:20
-msgid ""
-"You are the first player today. Your ranking appears once {min} people have "
-"played."
-msgstr ""
-"Tu es la première personne à jouer aujourd’hui. Ton classement s’affichera "
-"dès que {min} personnes auront joué."
-
-#: find_bananas/strings.py:21
-msgid ""
-"{players} players so far today. Your ranking appears once {min} people have "
-"played."
-msgstr ""
-"{players} joueurs pour l’instant aujourd’hui. Ton classement s’affichera dès "
-"que {min} personnes auront joué."
-
 #: find_bananas/strings.py:22
 msgid "This game took too long to count in today’s ranking."
 msgstr ""
@@ -341,10 +328,6 @@ msgstr "Prochain défi dans {h} h {m} min"
 #: find_bananas/strings.py:24
 msgid "Next challenge in less than a minute"
 msgstr "Prochain défi dans moins d’une minute"
-
-#: find_bananas/strings.py:25
-msgid "Keep your results and track your progress:"
-msgstr "Garde tes résultats et suis ta progression :"
 
 #: find_bananas/strings.py:26
 msgid "Don’t lose your {n}-day streak:"
@@ -595,8 +578,8 @@ msgstr "Confidentialité"
 
 #: find_bananas/templates/find_bananas/base.html:69:1
 msgid ""
-"May we measure visits with Google Analytics? It sets cookies. The game works "
-"either way."
+"May we measure visits with Google Analytics? It sets cookies. The game works"
+" either way."
 msgstr ""
 "Pouvons-nous mesurer l’audience avec Google Analytics ? Cela dépose des "
 "cookies. Le jeu marche dans les deux cas."
@@ -632,8 +615,8 @@ msgstr "Combien de bananes ?"
 
 #: find_bananas/templates/find_bananas/home.html:16:1
 msgid ""
-"Bananas appear for 5 seconds. Count them, then type your guess. Three rounds,"
-" more bananas each time."
+"Bananas appear for 5 seconds. Count them, then type your guess. Three "
+"rounds, more bananas each time."
 msgstr ""
 "Des bananes apparaissent pendant 5 secondes. Compte-les, puis tape ta "
 "réponse. Trois rounds, avec plus de bananes à chaque fois."
@@ -703,14 +686,14 @@ msgstr "Avec un compte"
 #: find_bananas/templates/find_bananas/privacy.html:11:1
 msgid ""
 "We store your email address, a secured version of your password, your "
-"username and your results, to show you your history. Your username is visible"
-" to other players; your email never is, and is only used to reset your "
-"password."
+"username and your results, to show you your history. Your username is "
+"visible to other players; your email never is, and is only used to reset "
+"your password."
 msgstr ""
-"Nous conservons ton adresse email, une version sécurisée de ton mot de passe,"
-" ton pseudo et tes résultats, pour t’afficher ton historique. Ton pseudo est "
-"visible par les autres joueurs. Ton email ne l’est jamais et ne sert qu’à "
-"réinitialiser ton mot de passe."
+"Nous conservons ton adresse email, une version sécurisée de ton mot de "
+"passe, ton pseudo et tes résultats, pour t’afficher ton historique. Ton "
+"pseudo est visible par les autres joueurs. Ton email ne l’est jamais et ne "
+"sert qu’à réinitialiser ton mot de passe."
 
 #: find_bananas/templates/find_bananas/privacy.html:12:1
 msgid "Your rights"
@@ -721,8 +704,8 @@ msgid ""
 "You can delete your account and all its results at any time from “My "
 "profile”."
 msgstr ""
-"Tu peux supprimer ton compte et tous ses résultats à tout moment depuis « Mon"
-" profil »."
+"Tu peux supprimer ton compte et tous ses résultats à tout moment depuis "
+"« Mon profil »."
 
 #: find_bananas/templates/find_bananas/privacy.html:14:1
 msgid "Analytics"
@@ -747,11 +730,11 @@ msgid ""
 "anonymously in the daily ranking. Your IP address is never stored: only a "
 "one-way fingerprint, different every day, used to limit cheating."
 msgstr ""
-"Un cookie de session retient que tu as joué au défi du jour et tes réponses. "
-"Tes résultats sont enregistrés sans nom ni email, et comptent anonymement "
-"dans le classement du jour. Ton adresse IP n’est jamais conservée : seulement"
-" une empreinte irréversible, différente chaque jour, qui sert à limiter la "
-"triche."
+"Un cookie de session retient que tu as joué au défi du jour et tes réponses."
+" Tes résultats sont enregistrés sans nom ni email, et comptent anonymement "
+"dans le classement du jour. Ton adresse IP n’est jamais conservée : "
+"seulement une empreinte irréversible, différente chaque jour, qui sert à "
+"limiter la triche."
 
 #: find_bananas/templates/find_bananas/profile.html:10:1
 msgid "Best score"
@@ -771,7 +754,8 @@ msgstr "Bananes côtoyées 🍌"
 
 #: find_bananas/templates/find_bananas/profile.html:17:1
 msgid "Score = total number of bananas you were off by. Lower is better."
-msgstr "Score = nombre total de bananes d’écart. Plus il est bas, mieux c’est."
+msgstr ""
+"Score = nombre total de bananes d’écart. Plus il est bas, mieux c’est."
 
 #: find_bananas/templates/find_bananas/profile.html:19:1
 msgid "Average gap per round"
@@ -830,3 +814,41 @@ msgstr "Se déconnecter"
 #: find_bananas/templates/find_bananas/profile.html:9:1
 msgid "Games played"
 msgstr "Parties jouées"
+
+#: find_bananas/strings.py
+msgid "You’re #{pos} of {players} players today"
+msgstr "Tu es n°{pos} sur {players} joueurs aujourd’hui"
+
+#: find_bananas/strings.py
+msgid "You’re the first player today!"
+msgstr "Tu ouvres le bal aujourd’hui !"
+
+#: find_bananas/strings.py
+msgid "Anonymous"
+msgstr "Anonyme"
+
+#: find_bananas/strings.py
+msgid "you"
+msgstr "toi"
+
+#: find_bananas/strings.py
+msgid "#{pos} of {players}"
+msgstr "n°{pos} sur {players}"
+
+#: find_bananas/templates/find_bananas/home.html
+msgid "Today’s top 10"
+msgstr "Top 10 du jour"
+
+#: find_bananas/templates/find_bananas/home.html
+msgid ""
+"The ranking moves until tomorrow noon: come back to see where you end up."
+msgstr ""
+"Le classement bouge jusqu’à demain midi : reviens voir ta place finale."
+
+#: find_bananas/templates/find_bananas/profile.html
+msgid "#%(pos)s of %(players)s"
+msgstr "n°%(pos)s sur %(players)s"
+
+#: find_bananas/strings.py
+msgid "Appear with your username in the ranking:"
+msgstr "Apparais avec ton pseudo dans le classement :"
