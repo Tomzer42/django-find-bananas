@@ -124,3 +124,51 @@ def ranking_for(play: Play) -> dict:
     data["top_percent"] = max(1, min(100, math.ceil(100 * (better + 1) / players)))
     data["beaten_percent"] = math.floor(100 * worse / players)
     return data
+
+
+LEADERBOARD_SIZE = 10
+
+
+def _ranked_plays(edition_id: int):
+    """Ranked plays of an edition, best first. At equal score, the one who
+    finished first comes first, so every player has a distinct position."""
+    return Play.objects.filter(edition_id=edition_id, ranked=True, score__isnull=False).order_by(
+        "score", "completed_at", "id"
+    )
+
+
+def position_for(play: Play) -> dict:
+    """{"position": n or None (not ranked), "players": ranked players today}."""
+    from django.db.models import Q
+
+    plays = _ranked_plays(play.edition_id)
+    position = None
+    if play.ranked and play.score is not None:
+        ahead = Q(score__lt=play.score)
+        if play.completed_at is not None:
+            ahead |= Q(score=play.score, completed_at__lt=play.completed_at)
+            ahead |= Q(score=play.score, completed_at=play.completed_at, id__lt=play.id)
+        else:  # only in old or hand-made data
+            ahead |= Q(score=play.score, id__lt=play.id)
+        position = plays.filter(ahead).count() + 1
+    return {"position": position, "players": plays.count()}
+
+
+def leaderboard_for(play: Play) -> dict:
+    """The day's position of a completed play and the top 10, for the result
+    screen. Positions change during the day as other people play.
+
+    Players are shown by username when they have one, otherwise anonymously.
+    `you` marks the row of `play`; when it is not in the top 10 it is added
+    after it as `me`.
+    """
+    data = position_for(play)
+
+    def row(rank, p):
+        name = p.user.username if p.user_id and p.user.username else None
+        return {"position": rank, "name": name, "score": p.score, "you": p.pk == play.pk}
+
+    plays = _ranked_plays(play.edition_id).select_related("user")[:LEADERBOARD_SIZE]
+    data["top"] = [row(i, p) for i, p in enumerate(plays, start=1)]
+    data["me"] = row(data["position"], play) if data["position"] and data["position"] > LEADERBOARD_SIZE else None
+    return data

@@ -44,12 +44,12 @@
   }
 
   // The total uses the round limits added together (27 / 40 / 53).
-  function totalTier() {
+  function totalTier(score) {
     var sums = [0, 0, 0];
     state.edition.tiers.forEach(function (limits) {
       limits.forEach(function (value, i) { sums[i] += value; });
     });
-    return tierOf(state.score, sums);
+    return tierOf(score === undefined ? state.score : score, sums);
   }
 
   function dot(tier) {
@@ -518,14 +518,18 @@
     foot.appendChild(totalRow);
 
     var ranking = state.ranking || {};
-    var rankingText = "";
+    var board = state.leaderboard || { top: [], players: 0 };
+    var rankingText;
     var hasPercent = ranking.ranked && ranking.top_percent !== null && ranking.top_percent !== undefined;
     if (!ranking.ranked) rankingText = T.notRanked;
-    else if (hasPercent) rankingText = fmt(T.topPercent, { p: ranking.top_percent, players: ranking.players });
-    else if (ranking.players <= 1) rankingText = fmt(T.firstPlayer, { min: ranking.min_players });
-    else rankingText = fmt(T.firstPlayers, { players: ranking.players, min: ranking.min_players });
+    else if (board.players <= 1) rankingText = T.positionFirst;
+    else {
+      rankingText = fmt(T.position, { pos: board.position, players: board.players });
+      if (hasPercent) rankingText += " · " + fmt(T.shareTop, { p: ranking.top_percent });
+    }
     field("ranking").textContent = rankingText;
-    field("ranking").classList.toggle("is-pending", !hasPercent);
+    field("ranking").classList.toggle("is-pending", !ranking.ranked);
+    renderLeaderboard(board);
 
     // Daily streak, shown from 2 days in a row.
     var streak = state.streak || { current: 0 };
@@ -558,6 +562,48 @@
     show("result");
   }
 
+  // Today's top 10, the player's row highlighted (added after the list when
+  // they are further down). Names are usernames; players without an account
+  // are anonymous.
+  function renderLeaderboard(board) {
+    var box = field("leaderboard");
+    var list = field("leaderboard-list");
+    list.innerHTML = "";
+    var rows = (board.top || []).slice();
+    if (board.me) rows.push(null, board.me);
+    rows.forEach(function (row) {
+      var li = document.createElement("li");
+      if (row === null) {
+        li.className = "lb-gap";
+        li.textContent = "…";
+        list.appendChild(li);
+        return;
+      }
+      if (row.you) li.className = "is-you";
+      var pos = document.createElement("span");
+      pos.className = "lb-pos";
+      pos.textContent = row.position;
+      var name = document.createElement("span");
+      name.className = "lb-name";
+      name.textContent = row.name || T.anonymous;
+      if (!row.name) name.classList.add("is-anonymous");
+      if (row.you) {
+        var me = document.createElement("em");
+        me.textContent = " (" + T.you + ")";
+        name.appendChild(me);
+      }
+      var sc = document.createElement("span");
+      sc.className = "lb-score";
+      sc.appendChild(dot(totalTier(row.score)));
+      sc.appendChild(document.createTextNode(row.score));
+      li.appendChild(pos);
+      li.appendChild(name);
+      li.appendChild(sc);
+      list.appendChild(li);
+    });
+    box.hidden = rows.length === 0;
+  }
+
   function updateCountdown() {
     var ms = new Date(state.edition.ends_at).getTime() - Date.now();
     var el = field("countdown");
@@ -583,8 +629,9 @@
       lines.push(fmt(T.shareRound, { n: r.index, gap: Math.abs(r.gap) }) + " " + mark);
     });
     var total = fmt(T.shareTotal, { score: state.score });
-    if (state.ranking && state.ranking.top_percent !== null && state.ranking.top_percent !== undefined) {
-      total += " · " + fmt(T.shareTop, { p: state.ranking.top_percent });
+    var board = state.leaderboard;
+    if (board && board.position && board.players >= 2) {
+      total += " · " + fmt(T.shareRank, { pos: board.position, players: board.players });
     }
     lines.push(total + " " + EMOJI[totalTier()]);
     lines.push(T.shareChallenge + " " + window.SITE_URL + "/?ref=share");

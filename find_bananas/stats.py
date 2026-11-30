@@ -24,7 +24,7 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from .editions import edition_date_at
-from .models import Play
+from .models import Edition, Play
 from .sources import DIRECT
 
 UNKNOWN = "inconnu"
@@ -48,12 +48,14 @@ def build(days: int = 30, today: date | None = None) -> dict:
     first: dict[str, tuple] = {}  # player -> (created_at, date, source)
     by_day_players: dict[date, set[str]] = defaultdict(set)
     by_day_completed: dict[date, set[str]] = defaultdict(set)
-    numbers: dict[date, int] = {}
+    # Every challenge day, played or not.
+    numbers: dict[date, int] = dict(
+        Edition.objects.filter(market="global", date__lte=today).values_list("date", "number")
+    )
     for day, number, user_id, guest_key, status, source, created_at in rows:
         player = _player(user_id, guest_key)
         played[player].add(day)
         by_day_players[day].add(player)
-        numbers[day] = number
         if status == Play.Status.COMPLETED:
             by_day_completed[day].add(player)
         if player not in first or created_at < first[player][0]:
@@ -114,8 +116,11 @@ def build(days: int = 30, today: date | None = None) -> dict:
             for name, n in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
         ]
 
+    weekly = _weekly(today, by_day_players, new_by_day, played, numbers)
+
     return {
         "today": today,
+        "weekly": weekly,
         "summary": {
             "players_today": len(by_day_players.get(today, ())),
             "week_avg": week_avg,
@@ -127,3 +132,47 @@ def build(days: int = 30, today: date | None = None) -> dict:
         "sources_30": sources_since(today - timedelta(days=29)),
         "direct": DIRECT,
     }
+
+
+def _weekly(today, by_day_players, new_by_day, played, numbers, weeks: int = 8) -> list[dict]:
+    """One row per week (Monday to Sunday), newest first.
+
+    - per_day: average players per day, over the days of that week that had a
+      challenge (so the current week is not diluted by days still to come).
+    - unique / new / returning: distinct players that week; first play ever
+      that week; the others.
+    - back_next_day: among that week's new players, the share who played again
+      the next day (counted only when that next day has started). Pooled over
+      the week, so it means something even with 1 or 2 new players a day.
+    - kept: among the previous week's players, the share who played again this
+      week.
+    """
+    monday = today - timedelta(days=today.weekday())
+    rows = []
+    for w in range(weeks):
+        start = monday - timedelta(weeks=w)
+        days = [start + timedelta(days=i) for i in range(7) if start + timedelta(days=i) <= today]
+        live_days = [d for d in days if d in numbers]
+        if not live_days:
+            continue
+        players = set().union(*(by_day_players.get(d, set()) for d in days))
+        new = [p for d in days for p in new_by_day.get(d, [])]
+        cohort = [(p, d) for d in days if d + timedelta(days=1) <= today for p in new_by_day.get(d, [])]
+        prev_start = start - timedelta(weeks=1)
+        prev = set().union(*(by_day_players.get(prev_start + timedelta(days=i), set()) for i in range(7)))
+        rows.append(
+            {
+                "start": start,
+                "end": start + timedelta(days=6),
+                "running": today < start + timedelta(days=6),
+                "per_day": round(sum(len(by_day_players.get(d, ())) for d in live_days) / len(live_days), 1),
+                "unique": len(players),
+                "new": len(new),
+                "returning": len(players) - len(new),
+                "back_next_day": _rate(sum(1 for p, d in cohort if d + timedelta(days=1) in played[p]), len(cohort)),
+                "back_next_day_base": len(cohort),
+                "kept": _rate(len(prev & players), len(prev)),
+                "kept_base": len(prev),
+            }
+        )
+    return rows

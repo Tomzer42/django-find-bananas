@@ -67,6 +67,11 @@
     </table>
     <button type="button" class="btn btn-primary btn-big" data-action="share">{% translate 'Share my score' %}</button>
     <p class="toast" id="toast" role="status" hidden></p>
+    <div class="leaderboard" data-field="leaderboard" hidden>
+      <h3>{% translate 'Today’s top 10' %}</h3>
+      <ol data-field="leaderboard-list"></ol>
+      <p class="leaderboard-hint">{% translate 'The ranking moves until tomorrow noon: come back to see where you end up.' %}</p>
+    </div>
     <p class="next-edition" data-field="countdown"></p>
     <p class="account-cta" data-field="account-cta"></p>
   </section>

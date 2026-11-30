@@ -1,3 +1,4 @@
+import uuid
 from datetime import timedelta
 from unittest import mock
 
@@ -240,3 +241,55 @@ class LogoutReplayTests(GameClientMixin, TestCase):
         self.client.post("/account/logout/")
         self.client.login(email="b@example.com", password="pw-12345678")
         self.assertNotEqual(self.api(edition, "/state").json()["status"], "completed")
+
+
+class LeaderboardTests(GameClientMixin, TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+
+    def test_position_and_top_ten(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from accounts.models import User
+        from find_bananas import scoring
+
+        edition = make_edition()
+        now = timezone.now()
+        user = User.objects.create_user(email="a@example.com", username="banana_ace")
+        # 12 ranked players: scores 0..11, plus a tie on score 5 that finished later.
+        plays = []
+        for i in range(12):
+            plays.append(
+                Play.objects.create(
+                    edition=edition, guest_key=uuid.uuid4(), status=Play.Status.COMPLETED, ranked=True,
+                    score=i, completed_at=now + timedelta(seconds=i), user=user if i == 0 else None,
+                )
+            )
+        late_five = Play.objects.create(
+            edition=edition, guest_key=uuid.uuid4(), status=Play.Status.COMPLETED, ranked=True,
+            score=5, completed_at=now + timedelta(minutes=5),
+        )
+        board = scoring.leaderboard_for(late_five)
+        self.assertEqual((board["position"], board["players"]), (7, 13))
+        self.assertEqual(len(board["top"]), 10)
+        self.assertEqual(board["top"][0], {"position": 1, "name": "banana_ace", "score": 0, "you": False})
+        self.assertIsNone(board["top"][1]["name"])  # no account: anonymous
+        self.assertTrue(board["top"][6]["you"])
+        self.assertIsNone(board["me"])
+
+        last = scoring.leaderboard_for(plays[11])
+        self.assertEqual(last["position"], 13)
+        self.assertEqual(last["me"], {"position": 13, "name": None, "score": 11, "you": True})
+        self.assertFalse(any(r["you"] for r in last["top"]))
+
+    def test_result_state_carries_the_leaderboard(self):
+        edition = make_edition()
+        self.play_full_game(edition, [30, 75, 150])
+        state = self.api(edition, "/state").json()
+        self.assertEqual(state["leaderboard"]["players"], 1)
+        self.assertEqual(state["leaderboard"]["position"], 1)
+        self.assertEqual(len(state["leaderboard"]["top"]), 1)

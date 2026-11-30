@@ -15,6 +15,39 @@
 </div>
 
 <div class="panel">
+  <h2 class="stats-title">Semaine par semaine</h2>
+  <div class="table-scroll">
+    <table class="history-table stats-table">
+      <thead>
+        <tr>
+          <th scope="col">Semaine</th>
+          <th scope="col" class="num">Joueurs / jour</th>
+          <th scope="col" class="num">Joueurs différents</th>
+          <th scope="col" class="num">Nouveaux</th>
+          <th scope="col" class="num">Déjà venus</th>
+          <th scope="col" class="num">Retour le lendemain</th>
+          <th scope="col" class="num">Revenus de la semaine d'avant</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in stats.weekly %}
+          <tr{% if w.running %} class="stats-today"{% endif %}>
+            <td>{{ w.start|date:"j b" }} – {{ w.end|date:"j b" }}{% if w.running %} <span class="muted">(en cours)</span>{% endif %}</td>
+            <td class="num">{{ w.per_day }}</td>
+            <td class="num">{{ w.unique }}</td>
+            <td class="num">{{ w.new }}</td>
+            <td class="num">{{ w.returning }}</td>
+            <td class="num">{% if w.back_next_day is not None %}{{ w.back_next_day }} % <span class="muted">({{ w.back_next_day_base }})</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td class="num">{% if w.kept is not None %}{{ w.kept }} % <span class="muted">({{ w.kept_base }})</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="form-help">Semaines du lundi au dimanche. « Joueurs / jour » = la moyenne à reporter dans le plan. « Retour le lendemain » = part des nouveaux joueurs de la semaine qui ont rejoué le lendemain ; « Revenus de la semaine d'avant » = part des joueurs de la semaine précédente qui ont rejoué cette semaine. Entre parenthèses : sur combien de joueurs.</p>
+</div>
+
+<div class="panel">
   <h2 class="stats-title">Jour par jour (30 derniers jours)</h2>
   <div class="table-scroll">
     <table class="history-table stats-table">
